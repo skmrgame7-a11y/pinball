@@ -1,4 +1,4 @@
-CYBER PINBALL Ver.0.1.6
+CYBER PINBALL Ver.0.1.7
 
 GitHub Pagesでの更新：index.html と sw.js を上書きしてください。
 新規設置：index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png をアップロード。
@@ -10,4 +10,4 @@ README.txt は不要です。
 ・オービットとロックの得点をスコア内訳に追加。
 ・ロックの有効状態は落球後も保持、新規ゲームでリセット。
 ・既存の重力・反発・操作・配点は維持。オービットは誘導走行方式。マルチボールは未実装。
-・バージョン表示とキャッシュを0.1.6へ更新。
+・バージョン表示とキャッシュを0.1.7へ更新。

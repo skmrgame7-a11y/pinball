@@ -4,10 +4,10 @@
 .panel.results{width:min(94%,340px);padding:15px 15px 12px}.panel.results h2{margin-bottom:5px}.panel.results #modalText{margin:4px 0 8px;font-size:12px}.score-table{width:100%;border-collapse:collapse;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#d9f8ff}.score-table caption{font-size:11px;letter-spacing:.12em;color:#82b6c8;text-align:left;margin:4px 0 6px}.score-table th,.score-table td{padding:5px 3px;border-bottom:1px solid #20394a;white-space:nowrap}.score-table thead th{font-size:10px;color:#82b6c8;font-weight:500}.score-table th:first-child{text-align:left;font-weight:500}.score-table .bonus-row th{color:#8dffd9}.score-table tfoot th,.score-table tfoot td{border-bottom:0;border-top:1px solid #4d96ae;color:#a6f5ff;font-size:17px;font-weight:800;padding:8px 3px 3px}.panel.results .mode-label{margin:9px 0 4px}.panel.results .mode-options button{padding:7px 3px}.panel.results .sub{margin-top:8px}.panel.results #restart{margin-top:8px}.score-table[hidden]{display:none}
 @media(max-height:500px){.panel.results{padding:9px 12px}.panel.results h2{font-size:16px}.score-table th,.score-table td{padding:2px 3px}.panel.results #modalText{margin:2px 0}.panel.results .mode-label{margin:4px 0 2px}.panel.results #restart{padding:5px;margin-top:4px}.panel.results .sub{margin-top:4px}}
 @media(max-height:500px){#controls button{height:48px}.stat strong{font-size:15px}.brand{font-size:9px}.foot{font-size:8px}}
-</style></head><body><main id="app"><div class="header"><div class="brand">CYBER // PINBALL</div><button id="pause" aria-label="一時停止">Ⅱ</button></div><div class="hud"><div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>HIGH</small><strong id="high">0</strong></div><div class="stat"><small>BALLS</small><strong id="lives">3</strong></div></div><div id="stage"><canvas id="board" width="360" height="640" aria-label="ピンボール盤面"></canvas></div><div class="overlay" id="overlay" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button id="closeModal" type="button" aria-label="設定を閉じて再開">×</button><h2 id="modalTitle"></h2><p id="modalText"></p><table class="score-table" id="scoreTable" hidden><caption>スコア内訳</caption><thead><tr><th scope="col">項目</th><th scope="col">回数</th><th scope="col">得点</th></tr></thead><tbody id="scoreRows"></tbody><tfoot><tr><th scope="row" colspan="2">TOTAL</th><td id="scoreTotal">0</td></tr></tfoot></table><button id="resume">再開</button><button id="restart">新しいゲーム</button><div class="mode-label">フリッパー操作設定</div><div class="mode-options"><button id="modeTouch" aria-pressed="true">画面左右</button><button id="modeButtons" aria-pressed="false">ボタン</button></div><div class="sub">Ver. 0.1.6</div></div></div><div id="controls"><button id="left">◀ LEFT</button><button id="right">RIGHT ▶</button></div><div class="foot" id="hint">Ver. 0.1.6</div></main>
+</style></head><body><main id="app"><div class="header"><div class="brand">CYBER // PINBALL</div><button id="pause" aria-label="一時停止">Ⅱ</button></div><div class="hud"><div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>HIGH</small><strong id="high">0</strong></div><div class="stat"><small>BALLS</small><strong id="lives">3</strong></div></div><div id="stage"><canvas id="board" width="360" height="640" aria-label="ピンボール盤面"></canvas></div><div class="overlay" id="overlay" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button id="closeModal" type="button" aria-label="設定を閉じて再開">×</button><h2 id="modalTitle"></h2><p id="modalText"></p><table class="score-table" id="scoreTable" hidden><caption>スコア内訳</caption><thead><tr><th scope="col">項目</th><th scope="col">回数</th><th scope="col">得点</th></tr></thead><tbody id="scoreRows"></tbody><tfoot><tr><th scope="row" colspan="2">TOTAL</th><td id="scoreTotal">0</td></tr></tfoot></table><button id="resume">再開</button><button id="restart">新しいゲーム</button><div class="mode-label">フリッパー操作設定</div><div class="mode-options"><button id="modeTouch" aria-pressed="true">画面左右</button><button id="modeButtons" aria-pressed="false">ボタン</button></div><div class="sub">Ver. 0.1.7</div></div></div><div id="controls"><button id="left">◀ LEFT</button><button id="right">RIGHT ▶</button></div><div class="foot" id="hint">Ver. 0.1.7</div></main>
 <script>
 'use strict';
-const VERSION='0.1.6', W=360,H=640,R=7.5, STEP=1/240, G=340, MAX_SPEED=1120;
+const VERSION='0.1.7', W=360,H=640,R=7.5, STEP=1/240, G=340, MAX_SPEED=1120;
 const canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
 const $=id=>document.getElementById(id), scoreEl=$('score'), highEl=$('high'), livesEl=$('lives'), overlay=$('overlay');
 let score=0,high=0,lives=3,state='ready',paused=false,chargeStart=null,ball,acc=0,last=0,simTime=0,trail=[],popups=[],shake=0,laneExited=false,mode='touch';
@@ -31,32 +31,32 @@ const gate=segment(308,146,346,119,2.7,.65);
 chain([[14,452],[51,505],[99,552]],3.2,.48);
 chain([[308,452],[286,506],[257,552]],3.2,.48);
 // Midfield deflectors and slingshots keep the center open.
-const guides=[segment(43,271,65,309,3,.62),segment(278,271,256,309,3,.62),segment(57,424,92,478,4,.65,'sling'),segment(265,424,230,478,4,.65,'sling')];
-const bumpers=[{x:84,y:135,r:21,flash:0,last:-10},{x:238,y:135,r:21,flash:0,last:-10},{x:162,y:205,r:22,flash:0,last:-10}];
+const guides=[segment(73,292,91,324,3,.58),segment(269,286,248,321,3,.58),segment(57,424,92,478,4,.65,'sling'),segment(265,424,230,478,4,.65,'sling')];
+const bumpers=[{x:92,y:132,r:20,flash:0,last:-10},{x:230,y:132,r:20,flash:0,last:-10},{x:162,y:191,r:20,flash:0,last:-10}];
 // Rollover lanes: a crossing lights a lane once per set. Lane rails are passive.
-const lanes=[{label:'A',x:65,min:27,max:101,lit:false},{label:'B',x:162,min:123,max:200,lit:false},{label:'C',x:258,min:222,max:296,lit:false}];
-const LANE_Y=56, laneRails=[segment(112,19,112,76,2,.55),segment(211,19,211,76,2,.55)];
-const drops=[126,162,198].map((x,i)=>({...segment(x-10,317,x+10,317,4,.55,'drop'),x,y:317,label:String(i+1),down:false}));
+const lanes=[{label:'A',x:54,min:20,max:88,lit:false},{label:'B',x:130,min:95,max:164,lit:false},{label:'C',x:206,min:172,max:241,lit:false}];
+const LANE_Y=58, laneRails=[segment(91,19,91,77,2,.55),segment(167,19,167,77,2,.55),segment(243,19,243,77,2,.55)];
+const drops=[118,162,206].map((x,i)=>({...segment(x-10,308,x+10,308,4,.55,'drop'),x,y:308,label:String(i+1),down:false}));
 let laneResetAt=0,dropResetAt=0,bonusNotices=[];
 // The orbit is a guided track; normal physics resumes at its exit.
-const orbitPoints=[[43,245],[36,165],[35,96],[53,51],[91,30],[160,26],[229,30],[270,48],[285,94],[284,154],[278,210]];
+const orbitPoints=[[41,244],[34,164],[34,95],[52,50],[90,29],[160,26],[229,30],[270,48],[286,94],[286,154],[281,211]];
 const orbitTrack=[];let orbitLength=0;
 for(let i=0;i<orbitPoints.length-1;i++){
  const a=orbitPoints[Math.max(0,i-1)],b=orbitPoints[i],c=orbitPoints[i+1],d=orbitPoints[Math.min(orbitPoints.length-1,i+2)];
  for(let j=0;j<24;j++){const t=j/24,t2=t*t,t3=t2*t;const v=[0,1].map(k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3));if(orbitTrack.length){const q=orbitTrack.at(-1);orbitLength+=Math.hypot(v[0]-q.x,v[1]-q.y)}orbitTrack.push({x:v[0],y:v[1],d:orbitLength})}
 }
 {const q=orbitTrack.at(-1),v=orbitPoints.at(-1);orbitLength+=Math.hypot(v[0]-q.x,v[1]-q.y);orbitTrack.push({x:v[0],y:v[1],d:orbitLength})}
-const lock={x:248,y:366,r:16,armed:false};
+const lock={x:263,y:354,r:16,armed:false};
 let transit=null,orbitCooldown=0;
 function orbitPosition(dist){let lo=0,hi=orbitTrack.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(orbitTrack[m].d<=dist)lo=m;else hi=m}const a=orbitTrack[lo],b=orbitTrack[hi],t=clamp((dist-a.d)/(b.d-a.d||1),0,1);return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
 function startOrbit(){transit={kind:'orbit',distance:0,speed:clamp(Math.hypot(ball.vx,ball.vy)*1.12,390,760),dx:ball.x-orbitPoints[0][0],dy:ball.y-orbitPoints[0][1]};}
 function startLock(){lock.armed=false;transit={kind:'lock',time:0,x:ball.x,y:ball.y};trail=[];completeSet('lock','BALL LOCK',750,lock.x,lock.y-20)}
 function updateTransit(dt){if(!transit)return false;const t=transit;if(t.kind==='orbit'){t.distance=Math.min(orbitLength,t.distance+t.speed*dt);const p=orbitPosition(t.distance),blend=Math.max(0,1-t.distance/45);ball.x=p.x+t.dx*blend;ball.y=p.y+t.dy*blend;if(t.distance>=orbitLength){ball.vx=-Math.min(100,t.speed*.15);ball.vy=t.speed*.73;transit=null;orbitCooldown=simTime+1;completeSet('orbit','ORBIT COMPLETE',500,278,212)}}else{t.time+=dt;const a=Math.min(1,t.time/.16);ball.x=t.x+(lock.x-t.x)*a;ball.y=t.y+(lock.y-t.y)*a;ball.vx=ball.vy=0;if(t.time>=1.15){ball.vx=-135;ball.vy=-465;transit=null;trail=[]}}return true}
-function checkSpecial(x0,y0){if(!laneExited||transit)return;if(simTime>=orbitCooldown&&y0>=245&&ball.y<245&&ball.vy<-165){const x=x0+(ball.x-x0)*(245-y0)/(ball.y-y0);if(x>=25&&x<=65){startOrbit();return}}if(lock.armed&&Math.hypot(ball.x-lock.x,ball.y-lock.y)<=lock.r+3)startLock()}
+function checkSpecial(x0,y0){if(!laneExited||transit)return;if(simTime>=orbitCooldown&&y0>=244&&ball.y<244&&ball.vy<-155){const x=x0+(ball.x-x0)*(244-y0)/(ball.y-y0);if(x>=21&&x<=70){startOrbit();return}}if(lock.armed&&Math.hypot(ball.x-lock.x,ball.y-lock.y)<=lock.r+3)startLock()}
 
 function completeSet(kind,label,points,x,y){addScore(kind,points,x,y);bonusNotices.push({label,points,t:2.0})}
-function checkLanes(x0,y0){if(!laneExited||laneResetAt||y0===ball.y||(y0<LANE_Y)===(ball.y<LANE_Y))return;const x=x0+(ball.x-x0)*(LANE_Y-y0)/(ball.y-y0);const lane=lanes.find(o=>x>=o.min&&x<=o.max);if(!lane||lane.lit)return;lane.lit=true;addScore('lane',100,lane.x,LANE_Y+17);if(lanes.every(o=>o.lit)){laneResetAt=simTime+1.2;completeSet('laneBonus','LANE COMPLETE',1000,162,96)}}
-function hitDrop(o){if(o.down)return;o.down=true;addScore('drop',200,o.x,o.y-12);if(drops.every(d=>d.down)){dropResetAt=simTime+1.2;completeSet('dropBonus','TARGET COMPLETE',1500,162,278);lock.armed=true}}
+function checkLanes(x0,y0){if(!laneExited||laneResetAt||y0===ball.y||(y0<LANE_Y)===(ball.y<LANE_Y))return;const x=x0+(ball.x-x0)*(LANE_Y-y0)/(ball.y-y0);const lane=lanes.find(o=>x>=o.min&&x<=o.max);if(!lane||lane.lit)return;lane.lit=true;addScore('lane',100,lane.x,LANE_Y+17);if(lanes.every(o=>o.lit)){laneResetAt=simTime+1.2;completeSet('laneBonus','LANE COMPLETE',1000,130,98)}}
+function hitDrop(o){if(o.down)return;o.down=true;addScore('drop',200,o.x,o.y-12);if(drops.every(d=>d.down)){dropResetAt=simTime+1.2;completeSet('dropBonus','TARGET COMPLETE',1500,162,270);lock.armed=true}}
 function updateGimmicks(dt){bonusNotices=bonusNotices.filter(n=>(n.t-=dt)>0);if(laneResetAt&&simTime>=laneResetAt){for(const o of lanes)o.lit=false;laneResetAt=0}if(dropResetAt&&simTime>=dropResetAt){const near=state==='play'&&ball.x>103&&ball.x<221&&Math.abs(ball.y-317)<R+8;if(!near){for(const o of drops)o.down=false;dropResetAt=0}}}
 
 const flippers=[{side:'left',x:99,y:552,sign:1,a:.48,omega:0,l:60,r:7},{side:'right',x:257,y:552,sign:-1,a:Math.PI-.48,omega:0,l:60,r:7}];
@@ -107,17 +107,17 @@ for(const x of [35,116,205,286]){line(x,92,x,110,'#1c4050',1);line(x,110,x+12,12
 for(const x of [50,272]){line(x,345,x,380,'#1b3a4c',1);line(x,380,x+(x<160?22:-22),402,'#1b3a4c',1)}
 const orbitActive=transit?.kind==='orbit',oc=orbitActive?'#a8faff':'#398fa4';
 ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();orbitTrack.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=orbitActive?'#134d65':'#0f2d3b';ctx.lineWidth=23;ctx.stroke();ctx.strokeStyle=oc;ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.restore();
-line(25,245,65,245,oc,2);line(35,254,43,245,oc,2);line(43,245,51,254,oc,2);text('ORBIT',88,247,oc,9);text('500',88,258,oc,8);
-text('C Y B E R',161,384,'#193849',25);text('P I N B A L L',161,404,'#1b3b50',11);
+line(21,244,70,244,oc,2);line(31,253,41,244,oc,2);line(41,244,51,253,oc,2);text('ORBIT',95,246,oc,9);text('500',95,257,oc,8);
+text('C Y B E R',161,392,'#193849',23);text('P I N B A L L',161,410,'#1b3b50',11);
 ctx.fillStyle='#0c2030';ctx.fillRect(312,147,31,463);for(let y=158;y<605;y+=16)line(315,y,340,y,'#173746',.7);
 for(const s of walls){line(s.x1,s.y1,s.x2,s.y2,'#183849',s.r*2+5);glow('#00cbea',7,()=>line(s.x1,s.y1,s.x2,s.y2,'#38859d',s.r*2));line(s.x1,s.y1,s.x2,s.y2,'#8ad7e5',1)}
 if(laneExited){glow('#00cbea',7,()=>line(gate.x1,gate.y1,gate.x2,gate.y2,'#77dfe9',gate.r*2));}else{line(gate.x1,gate.y1,gate.x2,gate.y2,'#254d60',1)}
 for(const s of guides){const sling=s.kind==='sling',c=sling?(s.flash?'#fff0bf':'#eeb65d'):'#4ac3d8';line(s.x1,s.y1,s.x2,s.y2,'#142f40',s.r*2+9);glow(c,s.flash?18:6,()=>line(s.x1,s.y1,s.x2,s.y2,c,s.r*2));line(s.x1,s.y1,s.x2,s.y2,'#bce9ee',1)}
 for(const s of laneRails){line(s.x1,s.y1,s.x2,s.y2,'#183849',9);line(s.x1,s.y1,s.x2,s.y2,'#63b5c8',4)}
 for(const o of lanes){const c=o.lit?'#8dffd9':'#426f7a';ctx.save();ctx.setLineDash([3,4]);line(o.min,LANE_Y,o.max,LANE_Y,c,1);ctx.restore();glow(c,o.lit?15:0,()=>circle(o.x,LANE_Y-15,11,o.lit?'#185c4a':'#102a35',c,2));text(o.label,o.x,LANE_Y-11,o.lit?'#e5fff4':'#769aa9',11)}
-text('LANES  '+lanes.filter(o=>o.lit).length+'/3  ·  +1,000',162,101,'#78b9b3',9);
+text('LANES  '+lanes.filter(o=>o.lit).length+'/3  ·  +1,000',130,103,'#78b9b3',9);
 for(const o of drops){const c=o.down?'#66f2c5':'#ffc66b';ctx.fillStyle='#101c29';ctx.fillRect(o.x-15,o.y-10,30,20);if(o.down){ctx.save();ctx.setLineDash([3,3]);line(o.x1,o.y,o.x2,o.y,c,2);ctx.restore();text('✓',o.x,o.y+4,c,11)}else{glow(c,8,()=>line(o.x1,o.y,o.x2,o.y,c,8));line(o.x1,o.y-1,o.x2,o.y-1,'#fff1c7',1.5);text(o.label,o.x,o.y-13,c,9)}}
-text('TARGETS  '+drops.filter(o=>o.down).length+'/3  ·  +1,500',162,343,'#c8aa75',9);
+text('TARGETS  '+drops.filter(o=>o.down).length+'/3  ·  +1,500',162,334,'#c8aa75',9);
 const lockBusy=transit?.kind==='lock',lc=lockBusy?'#fff1b7':lock.armed?'#ffc66b':'#506d82';
 glow(lc,lock.armed||lockBusy?13:0,()=>circle(lock.x,lock.y,lock.r+4,'#152535',lc,2));circle(lock.x,lock.y,lock.r-3,lock.armed?'#543f26':'#101b29',lc,1);circle(lock.x,lock.y,6,'#081421',lc,1);text('LOCK',lock.x,lock.y+32,lc,10);text(lockBusy?'CAPTURED':lock.armed?'READY · 750':'TARGETS 3/3',lock.x,lock.y+43,lc,8);
 for(const [i,n] of bonusNotices.slice(-4).entries()){const a=Math.min(1,n.t/.35),y=351+i*31;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#0b2537ed';ctx.fillRect(86,y,142,29);glow('#65ffdd',10,()=>text(n.label,157,y+11,'#b9fff1',9));text('+'+n.points.toLocaleString('en-US'),157,y+24,'#fff1be',11);ctx.restore()}
