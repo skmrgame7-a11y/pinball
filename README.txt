@@ -1,4 +1,2 @@
-CYBER PINBALL Ver.0.3.5
-更新: index.html / sw.js
-壁面・オービット・発射台の装甲と機構、逆流阻止弁の駆動、バンパー中央固定・外周可動。
-画像素材は従来通り。物理・配点・冷却仕様は変更なし。
+CYBER PINBALL 0.3.6
+Update index.html and sw.js; add frame-parts.png and orbit-glass.png. Existing assets unchanged.
