@@ -1,2 +1,3 @@
-CYBER PINBALL 0.3.7
-Update index.html, sw.js; add cabinet.png, cabinet-light.png, orbit-base.png, orbit-cover.png, launcher.png. Old frame-parts.png and orbit-glass.png are no longer used.
+CYBER PINBALL Ver.0.3.8
+Update: index.html, sw.js, cabinet.png, cabinet-light.png; add launcher-light.png.
+Other assets unchanged.
