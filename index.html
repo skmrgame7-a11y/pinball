@@ -7,7 +7,7 @@
 </style></head><body><main id="app"><div class="header"><div class="brand">CYBER // PINBALL</div><button id="pause" aria-label="一時停止">Ⅱ</button></div><div class="hud"><div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>HIGH</small><strong id="high">0</strong></div><div class="stat"><small>BALLS</small><strong id="lives">3</strong></div></div><div id="stage"><canvas id="board" width="360" height="640" aria-label="ピンボール盤面"></canvas></div><div class="overlay" id="overlay" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button id="closeModal" type="button" aria-label="設定を閉じて再開">×</button><h2 id="modalTitle"></h2><p id="modalText"></p><table class="score-table" id="scoreTable" hidden><caption>スコア内訳</caption><thead><tr><th scope="col">項目</th><th scope="col">回数</th><th scope="col">得点</th></tr></thead><tbody id="scoreRows"></tbody><tfoot><tr><th scope="row" colspan="2">TOTAL</th><td id="scoreTotal">0</td></tr></tfoot></table><button id="resume">再開</button><button id="restart">新しいゲーム</button><div class="mode-label">フリッパー操作設定</div><div class="mode-options"><button id="modeTouch" aria-pressed="true">画面左右</button><button id="modeButtons" aria-pressed="false">ボタン</button></div><div class="sub" id="versionLabel"></div></div></div><div id="controls"><button id="left">◀ LEFT</button><button id="right">RIGHT ▶</button></div><div class="foot" id="hint"></div></main>
 <script>
 'use strict';
-const VERSION='0.3.3', W=360,H=640,R=7.5, STEP=1/240, G=340, MAX_SPEED=1120;
+const VERSION='0.3.4', W=360,H=640,R=7.5, STEP=1/240, G=340, MAX_SPEED=1120;
 const canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
 const $=id=>document.getElementById(id), scoreEl=$('score'), highEl=$('high'), livesEl=$('lives'), overlay=$('overlay');
 $('versionLabel').textContent='Ver. '+VERSION;
@@ -199,11 +199,31 @@ function dropArt(o){const a=easeMech(o.mech??(o.down?1:0)),h=1-a,x=o.x,y=o.y;con
  if(h>.01){const hh=2+6*h;for(const X of [x-11,x+11]){rect(X-1.6,y-3,3.2,6,'#30383f','#657580',.7);line(X,y-2,X,y+2*h,'#d1d9dc',1)}rect(x-13,y-hh/2,26,hh,metal(0,y-hh/2,0,y+hh/2),'#a9b2ba',1);line(x-11,y-hh/2+1,x+11,y-hh/2+1,'#d6e0e3',.6);if(!o.down)lit(x-9,y,x+9,y,'#ff4555',1.2,3)}
  if(o.down&&transit?.kind!=='lock'){const f=o.cooling/COOLING_TURNS;line(x-12,y+12,x+12,y+12,'#11181e',3);if(f>0)lit(x-12,y+12,x-12+24*f,y+12,'#77e0ff',2,3)}
 }
-function bumperArt(o){const {x,y,r}=o,p=strikePulse(o.flash,.19),dx=(o.hitNX||0)*2.2*p,dy=(o.hitNY||0)*2.2*p;contactShadow(x+2,y+6,r+6,r+5,.87);
- if(loaded(art))sprite(0,0,192,192,x-r-1,y-r-1,2*r+2,2*r+2);else{circle(x,y,r,metal(x-r,y-r,x+r,y+r),'#a2aeb7');circle(x,y,r-5,'#183641','#79dcff',2)}
- if(p>.001){circle(x,y,r*.49,'#101b23','#64737c',.65);ctx.save();ctx.beginPath();ctx.arc(x+dx,y+dy,r*.43,0,Math.PI*2);ctx.clip();if(loaded(art))sprite(0,0,192,192,x-r-1+dx,y-r-1+dy,2*r+2,2*r+2);else circle(x+dx,y+dy,r*.43,metal(x-7,y-7,x+7,y+7));ctx.restore();circle(x+dx,y+dy,r*.43,null,'#a7c0cb',.6);
- } 
- if(o.flash)glow('#b2f4ff',12,()=>circle(x,y,r-3,null,'#e0faff',2));
+function bumperArt(o){
+ const {x,y,r}=o,p=strikePulse(o.flash,.19),dx=(o.hitNX||0)*3*p,dy=(o.hitNY||0)*3*p;
+ contactShadow(x+2,y+6,r+6,r+5,.87);
+ if(loaded(art)){
+  const size=2*r+2,scale=size/192,left=x-size/2,top=y-size/2;
+  // The perspective-rendered top cap is above the physical center in the atlas.
+  const cx=left+94*scale,cy=top+41*scale,rx=47*scale,ry=38*scale;
+  sprite(0,0,192,192,left,top,size,size);
+  if(p>.001){
+   // Mask the original cap (including its baked-in light), exposing its dark seat.
+   ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+   ctx.fillStyle=ring(cx,cy,rx,'#101a21','#25343f');ctx.fill();
+   ctx.strokeStyle='#3b4b56';ctx.lineWidth=.55;ctx.stroke();
+   ctx.save();ctx.beginPath();ctx.ellipse(cx+dx,cy+dy,rx,ry,0,0,Math.PI*2);ctx.clip();
+   sprite(0,0,192,192,left+dx,top+dy,size,size);ctx.restore();
+  }
+  // Follow the actual luminous center rather than the collision center.
+  if(o.flash){const lx=left+94*scale+dx,ly=top+44*scale+dy;
+   const g=ctx.createRadialGradient(lx,ly,0,lx,ly,5.2);
+   g.addColorStop(0,`rgba(230,251,255,${.35*p})`);g.addColorStop(.45,`rgba(120,220,255,${.20*p})`);g.addColorStop(1,'#76dcff00');circle(lx,ly,5.2,g);}
+ }else{
+  circle(x,y,r,metal(x-r,y-r,x+r,y+r),'#a2aeb7');circle(x,y,r-5,'#183641','#79dcff',2);
+  circle(x,y,r*.52,'#111b23','#64737c',.65);circle(x+dx,y+dy,r*.43,metal(x+dx-7,y+dy-7,x+dx+7,y+dy+7),'#a7c0cb',.6);
+  glow('#79dcff',4+5*p,()=>circle(x+dx,y+dy,r*.17,'#d9faff','#79dcff',.8));
+ }
 }
 function launcherCoils(p){const elapsed=simTime-launchFxAt;for(let i=0;i<10;i++){const y=165+i*46;if(y>=590)break;const threshold=(9-i)/10,charging=state==='ready'&&p>threshold,firing=state==='play'&&elapsed>=0&&Math.abs(elapsed-(9-i)*.025)<.055;if(!charging&&!firing)continue;for(let j=0;j<3;j++)lit(321,y+2+j*2.7,333,y+2+j*2.7,firing?'#e5fbff':'#73dfff',1.15,firing?6:3)}}
 function draw(){if(!ball)return;ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.clearRect(0,0,W,H);ctx.save();if(dirty||bg.width!==canvas.width||bg.height!==canvas.height){bg.width=canvas.width;bg.height=canvas.height;base();bg.getContext('2d').drawImage(canvas,0,0);dirty=false}else ctx.drawImage(bg,0,0,W,H);
