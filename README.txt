@@ -1,4 +1,3 @@
-CYBER PINBALL 0.4.0
-上書き: index.html, sw.js
-エフェクト7種・モニター加点発光ON/OFF（設定画面）。
-画像・物理・配点・冷却仕様は変更なし。
+CYBER PINBALL Ver.0.5.0
+更新: index.html, sw.js / 新規: sound.js
+効果音試作版。BGM未実装。画像・物理・配点は変更なし。
